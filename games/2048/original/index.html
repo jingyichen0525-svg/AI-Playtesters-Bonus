@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var N='repo-2048-original:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,N+k)};S.setItem=function(k,v){return s.call(this,N+k,v)};S.removeItem=function(k){return r.call(this,N+k)};}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <title>2048 Original | Hanazar Products</title>
+
+  <link href="style/main.css?v=2.8.0" rel="stylesheet" type="text/css">
+  <meta name="theme-color" content="#1a1a2e">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="meta/apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="apple-touch-icon-precomposed.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <meta name="HandheldFriendly" content="True">
+  <meta name="MobileOptimized" content="320">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+  <main class="container">
+    <div class="heading">
+      <h1 class="title">2048<span class="hanazar-badge">by HANAZAR</span></h1>
+      <div class="scores-container">
+        <div class="score-container">0</div>
+        <div class="best-container" title="Highest score across all board sizes">0</div>
+        <div class="moves-container">0</div>
+        <div class="efficiency-container" title="Points per move">0</div>
+        <div class="timer-container" aria-label="Active playing time">00:00</div>
+        <div class="best-moves-container">—</div>
+      </div>
+    </div>
+
+    <div class="above-game">
+      <p class="game-intro">A Hanazar Games experience — Join the numbers and get to the <strong>2048 tile!</strong></p>
+      <div class="game-actions">
+        <button type="button" class="undo-button undo-disabled" disabled>Undo (Z)</button>
+        <button type="button" class="ai-toggle" aria-pressed="false">Watch AI</button>
+        <button type="button" class="restart-button">New Game</button>
+        <div class="grid-size-selector">
+          <button type="button" class="grid-size-btn" data-size="3">3×3</button>
+          <button type="button" class="grid-size-btn active" data-size="4">4×4</button>
+          <button type="button" class="grid-size-btn" data-size="5">5×5</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-container" tabindex="0" role="region" aria-label="2048 board. Use arrow keys to move.">
+      <div class="game-message" role="status" aria-live="polite">
+        <p></p>
+        <div class="lower">
+	        <button type="button" class="keep-playing-button">Keep going</button>
+          <button type="button" class="retry-button">Try again</button>
+        </div>
+      </div>
+
+      <div class="grid-container" aria-hidden="true">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <div class="tile-container">
+
+      </div>
+    </div>
+
+    <p class="game-explanation">
+      <strong class="important">How to play:</strong> Use your <strong>arrow keys</strong> or <strong>swipe the board</strong> to move the tiles. When two tiles with the same number touch, they <strong>merge into one!</strong>
+    </p>
+    <hr>
+    <p>
+    <strong class="important">Note:</strong> Brought to you by <strong>Hanazar Games</strong>. Originally created by <a href="http://gabrielecirulli.com" target="_blank" rel="noopener noreferrer">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank" rel="noopener noreferrer">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank" rel="noopener noreferrer">Threes by Asher Vollmer.</a>
+    </p>
+    <hr>
+    <p class="brand-credit">
+      <strong>🎮 HANAZAR GAMES 🎮</strong> — Crafting timeless digital experiences.
+    </p>
+    <div class="daily-challenge-bar">
+      <span class="daily-label">📅 Daily Best</span>
+      <span class="daily-score" id="daily-score">Best today: 0</span>
+    </div>
+    <div class="release-notes">
+      <div class="release-current">
+        <span class="release-label">Current Announcement</span>
+        <strong>Hanazar 2048 v2.8.0 — Reliability &amp; Accessibility</strong>
+        <span>Faster startup when offline updates stall, reliable cache upgrades and recovery from server outages, accurate daily scores and save exports, clearer storage errors, and improved keyboard and panel accessibility. Sound, music and animations remain off.</span>
+      </div>
+      <details class="release-history">
+        <summary>History Announcements</summary>
+        <p><strong>Hanazar 2048 v2.7 — Gameplay &amp; UI Fixes</strong> added reliable Undo and saves, responsive boards, clearer themes, accessible controls, correct daily scores and final-game stats. Sound, music and animations remained off.</p>
+        <p><strong>Hanazar 2048 v2.6</strong> removed animations, sound, music, haptics, particles, popups and splash delay for stable gameplay.</p>
+        <p><strong>Hanazar 2048 v2.5</strong> locked grid and tile layers to the same board origin, hardened dynamic sizing, and prevented tiles from drifting outside the play area.</p>
+        <p><strong>Hanazar 2048 v2.4</strong> fixed oversized tiles, broken dynamic grid sizing, stale grid scripts, and board alignment across 3x3, 4x4, and 5x5 modes.</p>
+        <p><strong>Hanazar 2048 v2.3</strong> fixed timer startup errors, extension-protocol service worker crashes, stale cached scripts, and mobile meta warnings.</p>
+        <p><strong>Hanazar 2048 v2.2</strong> improved music and sound sync, mobile control fit, leaderboard readability, panel closing reliability, and offline resource handling.</p>
+        <p><strong>Hanazar 2048 v2.1</strong> fixed startup, AI shortcuts, grid sizing, save data reset, offline caching, and panel reliability across the newest feature set.</p>
+        <p><strong>Hanazar 2048 v2.0</strong> introduced achievements, stats, leaderboard, daily challenge, AI watch mode, music, emoji tiles, PWA support, and expanded controls.</p>
+      </details>
+    </div>
+    <div class="settings-bar">
+      <button type="button" class="theme-toggle" id="theme-toggle" title="Toggle theme">🌙 Theme</button>
+      <button type="button" class="emoji-toggle" id="emoji-toggle" title="Toggle emoji tiles">😀 Emoji</button>
+      <button type="button" class="share-button" id="share-button" title="Copy score to clipboard">📋 Share</button>
+      <button type="button" class="achievements-toggle" id="achievements-toggle" title="View achievements">🏅 Achievements</button>
+      <button type="button" class="stats-toggle" id="stats-toggle" title="View lifetime stats">📈 Stats</button>
+      <button type="button" class="leaderboard-toggle" id="leaderboard-toggle" title="View top scores">🏆 Top 10</button>
+      <button type="button" class="export-toggle" id="export-toggle" title="Export save data">💾 Export</button>
+      <button type="button" class="import-toggle" id="import-toggle" title="Import save data">📂 Import</button>
+      <button type="button" class="reset-toggle" id="reset-toggle" title="Reset all saved data">🗑 Reset</button>
+    </div>
+    <p id="ui-status" class="ui-status" role="status" aria-live="polite"></p>
+    <div class="game-stats"></div>
+    <div class="achievements-panel" id="achievements-panel" role="dialog" aria-modal="true" aria-label="Achievements" aria-hidden="true">
+      <div class="achievements-header">
+        <span class="achievements-title">🏅 Achievements</span>
+        <button type="button" class="achievements-close" id="achievements-close" aria-label="Close achievements panel">✕</button>
+      </div>
+      <div class="achievements-list" id="achievements-list"></div>
+    </div>
+    <div class="stats-panel" id="stats-panel" role="dialog" aria-modal="true" aria-label="Lifetime statistics" aria-hidden="true"></div>
+    <div class="leaderboard-panel" id="leaderboard-panel" role="dialog" aria-modal="true" aria-label="Top ten scores" aria-hidden="true"></div>
+    <div class="shortcuts-hint">
+      <span>←↑↓→</span> Move &nbsp;|&nbsp; <span>Z</span> Undo &nbsp;|&nbsp; <span>R</span> Restart &nbsp;|&nbsp; <span>A</span> AI Mode &nbsp;|&nbsp; <span>N</span> New Game
+    </div>
+    <p class="version-tag">Hanazar 2048 v2.8.0 — Built with 💜 by Hanazar Games</p>
+  </main>
+
+  <div id="panel-overlay" class="achievements-overlay" hidden></div>
+  <noscript>This game needs JavaScript enabled.</noscript>
+
+  <script src="js/bootstrap.js?v=2.8.0"></script>
+</body>
+</html>

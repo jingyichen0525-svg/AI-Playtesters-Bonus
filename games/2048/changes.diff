@@ -1,0 +1,52 @@
+--- original/index.html
++++ modified/index.html
+@@ -87,9 +87,46 @@
+       </div>
+     </div>
+ 
+-    <p class="game-explanation">
+-      <strong class="important">How to play:</strong> Use your <strong>arrow keys</strong> or <strong>swipe the board</strong> to move the tiles. When two tiles with the same number touch, they <strong>merge into one!</strong>
+-    </p>
++    <!-- [MODIFIED] Clearer instructions with a worked example (replaces the one-line "How to play"). -->
++    <style>
++      .howto { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
++      .howto h2 { margin: 0 0 10px; font-size: 20px; color: var(--text); }
++      .howto ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.6; }
++      .howto ol li { margin-bottom: 4px; }
++      .howto .ex-title { margin: 0 0 8px; font-weight: 700; }
++      .howto .ex { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
++      .howto .row { display: inline-flex; gap: 4px; padding: 4px; border-radius: 4px; background: var(--board); }
++      .howto .t { width: 38px; height: 38px; border-radius: 3px; display: flex; align-items: center; justify-content: center;
++                  font-weight: 700; font-size: 17px; background: var(--cell); color: #675e55; }
++      .howto .t2 { background: #eee4da; } .howto .t4 { background: #ede0c8; } .howto .t8 { background: #f2b179; color: #593315; }
++      .howto .key { display: inline-block; min-width: 30px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px;
++                    font-weight: 700; text-align: center; color: var(--text); background: var(--page); }
++      .howto .note { margin: 0 0 6px; color: var(--muted); font-size: 14px; line-height: 1.5; }
++    </style>
++    <section class="game-explanation howto" aria-labelledby="howto-title">
++      <h2 id="howto-title">How to play</h2>
++      <ol>
++        <li><strong>Move:</strong> press an <strong>arrow key</strong> (or <strong>swipe</strong> on a phone). <em>Every</em> tile on the board slides as far as it can in that direction.</li>
++        <li><strong>Merge:</strong> when two tiles with the <strong>same number</strong> slide into each other, they combine into one tile worth their <strong>sum</strong> (2+2 → 4, 4+4 → 8, …). Each tile can merge only once per move.</li>
++        <li><strong>New tile:</strong> after every move that changes the board, a new <strong>2</strong> (sometimes a <strong>4</strong>) appears in a random empty cell.</li>
++        <li><strong>Score:</strong> each merge adds the value of the new tile to your score.</li>
++        <li><strong>Goal:</strong> build a <strong>2048</strong> tile. The game ends when the board is full and no two neighbouring tiles match.</li>
++      </ol>
++      <p class="ex-title">Example — one row, pressing <span class="key">←</span> twice:</p>
++      <div class="ex" aria-label="Row 2, empty, 2, 4. Press left. Row becomes 4, 4, empty, empty.">
++        <span class="row"><span class="t t2">2</span><span class="t"></span><span class="t t2">2</span><span class="t t4">4</span></span>
++        <span class="key">←</span>
++        <span class="row"><span class="t t4">4</span><span class="t t4">4</span><span class="t"></span><span class="t"></span></span>
++        <span class="note">The two 2s merge into a 4 (+4 points). The old 4 just slides over — it does not merge again in the same move.</span>
++      </div>
++      <div class="ex" aria-label="Row 4, 4, empty, empty. Press left. Row becomes 8, empty, empty, empty.">
++        <span class="row"><span class="t t4">4</span><span class="t t4">4</span><span class="t"></span><span class="t"></span></span>
++        <span class="key">←</span>
++        <span class="row"><span class="t t8">8</span><span class="t"></span><span class="t"></span><span class="t"></span></span>
++        <span class="note">Now the two 4s merge into an 8 (+8 points).</span>
++      </div>
++      <p class="note">(New random tiles are left out of the example to keep it simple.) Keys: <span class="key">Z</span> undo · <span class="key">R</span> restart · <span class="key">N</span> new game.</p>
++    </section>
+     <hr>
+     <p>
+     <strong class="important">Note:</strong> Brought to you by <strong>Hanazar Games</strong>. Originally created by <a href="http://gabrielecirulli.com" target="_blank" rel="noopener noreferrer">Gabriele Cirulli.</a> Based on <a href="https://itunes.apple.com/us/app/1024!/id823499224" target="_blank" rel="noopener noreferrer">1024 by Veewo Studio</a> and conceptually similar to <a href="http://asherv.com/threes/" target="_blank" rel="noopener noreferrer">Threes by Asher Vollmer.</a>

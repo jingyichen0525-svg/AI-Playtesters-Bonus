@@ -1,0 +1,9 @@
+participant_id,game,version_label,play_position,engaging_1to10,functionality_1to10,continue_1to10,comments,saved_at
+P05,water-sort,A,1,6,7,6,Highlighting does help to make the game control clearer. ,"12/10/2026, 1:17:06 PM"
+P05,water-sort,B,2,6,6,6,,"12/10/2026, 1:16:19 PM"
+P05,gem-match,A,1,6,6,6,,"12/10/2026, 1:17:25 PM"
+P05,gem-match,B,2,5,6,5,I feel like 30 moves is bit too much. ,"12/10/2026, 1:17:45 PM"
+P05,2048,B,1,7,7,7,,"12/10/2026, 1:18:16 PM"
+P05,2048,A,2,7,7,7,Don't think there is much difference between 2 versions,"12/10/2026, 1:18:53 PM"
+P05,retroban,B,1,7,5,7,,"12/10/2026, 1:19:13 PM"
+P05,retroban,A,2,7,7,7,The instructions before starting does help,"12/10/2026, 1:19:34 PM"

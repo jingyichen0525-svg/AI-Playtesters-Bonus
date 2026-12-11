@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-game playtest</title>
+<style>
+/* Playtest sheet: one calm column, a card per game, the two versions side by side in play order. */
+:root{color-scheme:light;--bg:#f4f1ea;--card:#fffdf8;--ink:#1f2328;--muted:#5d646d;--line:#d9d3c7;--accent:#1d5fd1;--accent-ink:#fff;--ok:#1f7a45;--warn:#9a5b00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}
+h2{font-size:22px;margin:0}
+.lede{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.setup{display:grid;grid-template-columns:minmax(0,260px);gap:14px;align-items:end}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rules{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+.rules li{margin-bottom:4px}
+.game-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.game-head .tag{font-size:13px;color:var(--muted)}
+.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ver{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+.ver h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.ver h3 .pos{font-size:13px;font-weight:600;color:var(--muted)}
+.ver.done{border-color:var(--ok)}
+.ver.done h3 .pos{color:var(--ok)}
+a.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;margin-bottom:12px}
+a.play:hover{filter:brightness(1.08)}
+.q{margin:10px 0 2px;font-size:14px;font-weight:600}
+.q small{display:block;font-weight:400;color:var(--muted)}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.scale label{position:relative}
+.scale input{position:absolute;opacity:0;inset:0;margin:0}
+.scale span{display:flex;align-items:center;justify-content:center;min-height:36px;border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.scale input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scale input:focus-visible+span{outline:3px solid var(--accent);outline-offset:1px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.export .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink)}
+#status{font-size:14px;color:var(--warn);min-height:22px}
+#status.ok{color:var(--ok)}
+#csv{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:120px}
+.hidden{display:none}
+@media (max-width:640px){.setup,.versions{grid-template-columns:minmax(0,1fr)}.scale span{min-height:40px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mini-game playtest</h1>
+  <p class="lede">You'll play four short browser games. Each game comes in two versions. Play them in the order shown and rate each one right after you play it. There are no right answers: we want your honest experience.</p>
+
+  <section class="card">
+    <div class="setup one">
+      <div>
+        <label class="f" for="code">Your participant ID</label>
+        <select id="code"><option value="">Choose…</option></select>
+      </div>
+    </div>
+    <ul class="rules">
+      <li>Choose the participant ID the organizer gave you (P01–P06). It decides which version of each game you play first. Your name is not recorded here.</li>
+      <li>Click <b>Play</b> to open a version in a new tab. Play it for about <b>5 minutes</b> (or until the game ends), close the tab, then rate it here.</li>
+      <li>Then play and rate the second version. Don't switch back and forth between versions.</li>
+      <li>Your answers are saved in this browser as you go. When you're done, download the CSV at the bottom and send it to the organizer.</li>
+    </ul>
+  </section>
+
+  <div id="games" class="hidden"></div>
+
+  <section class="card export hidden" id="export">
+    <h2>Send your ratings</h2>
+    <p class="lede" style="margin:6px 0 0">Download the file and send it to the organizer. If the download doesn't work, copy the text below instead.</p>
+    <div class="row">
+      <button id="dl">Download ratings CSV</button>
+      <button class="ghost" id="cp">Copy CSV text</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <textarea id="csv" readonly aria-label="Ratings as CSV text"></textarea>
+  </section>
+</main>
+
+<script>
+{
+const DATA = __DATA__;
+const Q = [
+  ['engaging', 'How engaging was this version?', 'Not engaging at all', 'Extremely engaging'],
+  ['functionality', 'How well did it work? (controls, clarity, bugs)', 'Badly broken / confusing', 'Works perfectly'],
+  ['continue', 'How willing are you to keep playing?', 'Want to stop now', 'Want to keep playing']
+];
+const KEY = 'playtest-hub-ratings-v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+const codeEl = document.getElementById('code');
+const gamesEl = document.getElementById('games');
+const exportEl = document.getElementById('export');
+const csvEl = document.getElementById('csv');
+const statusEl = document.getElementById('status');
+
+DATA.codes.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; codeEl.appendChild(o); });
+codeEl.value = store._code || '';
+
+function esc(s) { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+
+function render() {
+  const code = codeEl.value;
+  if (!code) { gamesEl.classList.add('hidden'); exportEl.classList.add('hidden'); return; }
+  const order = DATA.schedule[code];
+  gamesEl.innerHTML = DATA.games.map((g, gi) => {
+    const labels = order[g.id];
+    return `<section class="card"><div class="game-head"><h2>${gi + 1}. ${esc(g.name)}</h2><span class="tag">${esc(g.blurb)}</span></div>
+      <div class="versions">${labels.map((lab, i) => {
+        const k = `${code}|${g.id}|${lab}`, r = store[k] || {};
+        return `<div class="ver" data-k="${esc(k)}"><h3>Version ${esc(lab)} <span class="pos">${i === 0 ? 'Play first' : 'Play second'}</span></h3>
+          <a class="play" href="games/${esc(g.id)}-${esc(lab)}/index.html" target="_blank" rel="noopener">Play version ${esc(lab)}</a>
+          ${Q.map(([qk, qt, lo, hi]) => `<p class="q" id="${esc(k)}-${qk}">${qt}</p>
+            <div class="scale" role="radiogroup" aria-labelledby="${esc(k)}-${qk}">${Array.from({length: 10}, (_, n) => n + 1).map(n =>
+              `<label><input type="radio" name="${esc(k)}|${qk}" value="${n}" ${r[qk] == n ? 'checked' : ''} aria-label="${n}"><span>${n}</span></label>`).join('')}</div>
+            <div class="ends"><span>1 · ${lo}</span><span>${hi} · 10</span></div>`).join('')}
+          <p class="q">What worked well, and what didn't? <small>Optional, but very helpful.</small></p>
+          <textarea data-note="${esc(k)}" aria-label="Comments on version ${esc(lab)} of ${esc(g.name)}">${esc(r.note || '')}</textarea>
+        </div>`;
+      }).join('')}</div></section>`;
+  }).join('');
+  gamesEl.classList.remove('hidden');
+  exportEl.classList.remove('hidden');
+  markDone(); refreshCsv();
+}
+
+function markDone() {
+  document.querySelectorAll('.ver').forEach(v => {
+    const r = store[v.dataset.k] || {};
+    v.classList.toggle('done', Q.every(([qk]) => r[qk]));
+  });
+}
+
+function csvCell(s) { s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function buildCsv() {
+  const code = codeEl.value, order = DATA.schedule[code];
+  const rows = [['participant_id','game','version_label','play_position','engaging_1to10','functionality_1to10','continue_1to10','comments','saved_at']];
+  DATA.games.forEach(g => order[g.id].forEach((lab, i) => {
+    const r = store[`${code}|${g.id}|${lab}`] || {};
+    rows.push([code, g.id, lab, i + 1, r.engaging || '', r.functionality || '', r.continue || '', r.note || '', r.at || '']);
+  }));
+  return rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+function missing() {
+  const code = codeEl.value, order = DATA.schedule[code]; let n = 0;
+  DATA.games.forEach(g => order[g.id].forEach(lab => { const r = store[`${code}|${g.id}|${lab}`] || {}; Q.forEach(([qk]) => { if (!r[qk]) n++; }); }));
+  return n;
+}
+function refreshCsv() {
+  csvEl.value = buildCsv();
+  const m = missing();
+  statusEl.className = m ? '' : 'ok';
+  statusEl.textContent = m ? `${m} rating${m === 1 ? '' : 's'} still missing.` : 'All 24 ratings filled in. Ready to send.';
+}
+
+function stamp(k) { store[k] = store[k] || {}; store[k].at = new Date().toLocaleString(); }
+gamesEl.addEventListener('change', e => {
+  const t = e.target;
+  if (t.type === 'radio') {
+    const parts = t.name.split('|'), qk = parts.pop(), k = parts.join('|');
+    stamp(k); store[k][qk] = Number(t.value); save(); markDone(); refreshCsv();
+  }
+});
+gamesEl.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.note) { stamp(t.dataset.note); store[t.dataset.note].note = t.value; save(); refreshCsv(); }
+});
+codeEl.addEventListener('change', () => { store._code = codeEl.value; save(); render(); });
+
+document.getElementById('dl').addEventListener('click', () => {
+  const blob = new Blob([buildCsv()], {type: 'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ratings_${codeEl.value}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('cp').addEventListener('click', () => {
+  const text = buildCsv();
+  const done = () => { statusEl.className = 'ok'; statusEl.textContent = 'Copied. Paste it into an email or message to the organizer.'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => { csvEl.select(); document.execCommand('copy'); done(); });
+  else { csvEl.select(); document.execCommand('copy'); done(); }
+});
+
+render();
+}
+</script>
+</body>
+</html>

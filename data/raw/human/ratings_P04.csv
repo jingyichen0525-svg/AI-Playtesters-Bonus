@@ -1,0 +1,9 @@
+participant_id,game,version_label,play_position,engaging_1to10,functionality_1to10,continue_1to10,comments,saved_at
+P04,water-sort,B,1,2,2,2,The game is simple but the functionality can be a little confusing,"12/10/2026, 1:26:15 PM"
+P04,water-sort,A,2,4,5,3,the highlight is much obvious,"12/10/2026, 1:27:36 PM"
+P04,gem-match,A,1,2,4,1,The game is intuitive but a little boring to play because the goal is just to hit a higher score,"12/10/2026, 1:31:20 PM"
+P04,gem-match,B,2,2,4,1,"The only difference I noticed is the steps changed from 20 to 30, which I don't see the point of the modification","12/10/2026, 1:32:44 PM"
+P04,2048,B,1,5,1,2,"Using keyboard to control feels weird, tablet or phone might have a better experience. The numbers being merged and newly generated numbers are not obvious and ","12/10/2026, 1:43:24 PM"
+P04,2048,A,2,5,3,3,The more detailed instruction is nice to have but in general computer is not the but device to play.,"12/10/2026, 1:44:23 PM"
+P04,retroban,A,1,2,5,1,"the game is too difficult, unable to win","12/10/2026, 1:46:16 PM"
+P04,retroban,B,2,1,1,1,"don't know how the game works, I have to figure out myself.","12/10/2026, 1:47:17 PM"

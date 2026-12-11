@@ -1,0 +1,49 @@
+participant_id,game,version,play_order,played_first,engagement,functionality,willingness_to_continue,total_30,comments
+P01,water-sort,original,1,original,5,4,5,14,"I got stuck on level 6 and have no idea what my next move should be. Maybe level 6 is just a dead end, but the game gives me no hints or tells me I can't go any further. The good thing is it's simple and easy to just pick up and play."
+P01,water-sort,modified,2,original,5,4,4,13,"I feel like there's no difference from version A. The game logic is too one-dimensional, and it gets boring after playing for a while."
+P01,gem-match,original,2,modified,5,5,2,12,"Too boring. Plus, the colors changing every time just makes my eyes dizzy."
+P01,gem-match,modified,1,modified,5,5,2,12,"It's so boring, and there's no reward system at all."
+P01,2048,original,2,modified,7,8,7,22,"It feels no different from version A. After playing two rounds in a row, it gets boring."
+P01,2048,modified,1,modified,7,8,8,23,"Zero learning curve, I can just pick it up and play right away, and it's pretty good for killing time when I'm bored."
+P01,retroban,original,1,original,8,8,8,24,"It feels like the game is a dead end. I played for ages without success, but it's still pretty fun and really tests my spatial thinking."
+P01,retroban,modified,2,original,8,8,7,23,"I tried several different rounds and never succeeded. It feels like they're all dead ends that are logically impossible to beat, and playing for a long time without ever succeeding is really frustrating."
+P02,water-sort,original,2,modified,7,10,6,23,"The color saturation is excellent, which creates a strong visual impact."
+P02,water-sort,modified,1,modified,6,10,8,24,"Adding special effects—such as animations when moving the bottle or unique sound effects for different water colors—would enhance the experience. The overall difficulty increases progressively, which is excellent."
+P02,gem-match,original,1,original,4,10,3,17,You could add some sound effects or visual effects when items are cleared. The color brightness is a bit too high; it’s making my eyes a little dazzled.
+P02,gem-match,modified,2,original,4,10,3,17,It would be even better if you could clear four or five at the same time.
+P02,2048,original,2,modified,6,10,6,22,The game explanation is unclear.
+P02,2048,modified,1,modified,8,10,7,25,The game is explained very clearly. The AI ​​mode is quite fun.
+P02,retroban,original,2,modified,6,8,10,24,Need an explanation of the game. I don't think it's possible to beat the game. It will be better if we can pull the box. 
+P02,retroban,modified,1,modified,8,8,10,26,Hint needed. I don't think it's possible to beat the game. It will be better if we can pull the box. 
+P03,water-sort,original,1,original,8,7,7,22,"It’s fun at first, but it gets a bit boring after playing for a while. and there’s not enough positive feedback."
+P03,water-sort,modified,2,original,8,7,7,22,"It feels very similar to the first one, but I noticed that the selected bottle has changed from being highlighted in yellow to being white. I also lack the long-term motivation to keep playing."
+P03,gem-match,original,2,modified,7,6,4,17,I didn't really notice any significant difference between the two versions.
+P03,gem-match,modified,1,modified,7,6,4,17,"There is no animation when blocks are cleared, which left me momentarily unsure of what had happened. Furthermore, the objective of the game—what constitutes victory or defeat—is not clearly conveyed."
+P03,2048,original,2,modified,9,8,8,25,I also didn't notice any differences between the versions; they feel about the same.
+P03,2048,modified,1,modified,9,8,8,25,"A classic template—standard and conventional, neither particularly good nor bad."
+P03,retroban,original,1,original,5,5,4,14,Maybe I’m just not very good at this type of game; it’s a bit difficult.
+P03,retroban,modified,2,original,7,5,5,17,"I think this version is better because the beginner tutorial is more prominent (unless, of course, I accidentally dismissed the tutorial in the other version)."
+P04,water-sort,original,1,original,2,2,2,6,The game is simple but the functionality can be a little confusing
+P04,water-sort,modified,2,original,4,5,3,12,the highlight is much obvious
+P04,gem-match,original,1,original,2,4,1,7,The game is intuitive but a little boring to play because the goal is just to hit a higher score
+P04,gem-match,modified,2,original,2,4,1,7,"The only difference I noticed is the steps changed from 20 to 30, which I don't see the point of the modification"
+P04,2048,original,1,original,5,1,2,8,"Using keyboard to control feels weird, tablet or phone might have a better experience. The numbers being merged and newly generated numbers are not obvious and "
+P04,2048,modified,2,original,5,3,3,11,The more detailed instruction is nice to have but in general computer is not the but device to play.
+P04,retroban,original,2,modified,1,1,1,3,"don't know how the game works, I have to figure out myself."
+P04,retroban,modified,1,modified,2,5,1,8,"the game is too difficult, unable to win"
+P05,water-sort,original,2,modified,6,6,6,18,
+P05,water-sort,modified,1,modified,6,7,6,19,Highlighting does help to make the game control clearer. 
+P05,gem-match,original,1,original,6,6,6,18,
+P05,gem-match,modified,2,original,5,6,5,16,I feel like 30 moves is bit too much. 
+P05,2048,original,1,original,7,7,7,21,
+P05,2048,modified,2,original,7,7,7,21,Don't think there is much difference between 2 versions
+P05,retroban,original,1,original,7,5,7,19,
+P05,retroban,modified,2,original,7,7,7,21,The instructions before starting does help
+P06,water-sort,original,2,modified,7,10,5,22,"Version B had a cleaner and simpler visual design. The gameplay was similar to Version A and also lacked complexity and variety. However, it was relaxing and enjoyable as a casual game to pass the time."
+P06,water-sort,modified,1,modified,8,10,6,24,"The lighting effects were brighter, and the animations were more noticeable, making the game visually engaging. However, the gameplay was relatively simple and repetitive. There was no significant increase in difficulty between levels, with variations mainly limited to the colors and the number of tubes."
+P06,gem-match,original,2,modified,5,10,3,18,"I did not notice any significant differences compared to Version B. The animations were also quite limited, and the lack of visual feedback when swapping tiles made the gameplay feel less engaging."
+P06,gem-match,modified,1,modified,5,10,3,18,"The gameplay was straightforward, but the tiles seemed to refresh instantly rather than visibly swap positions. Smoother transition animations would make the game feel more interactive and satisfying."
+P06,2048,original,1,original,8,10,9,27,"It felt like a classic 2048 game. The controls were fast and responsive, and the smooth tile movement animations made the gameplay satisfying."
+P06,2048,modified,2,original,8,10,9,27,"I did not notice any significant differences compared to Version B. The controls were equally responsive, and the tile movement animations were smooth and clear. Both versions provided an enjoyable gaming experience."
+P06,retroban,original,2,modified,8,9,5,22,"I did not notice any significant differences compared to Version A. The game required careful planning, as a single incorrect move could leave a box permanently stuck. A more gradual increase in difficulty and an undo feature would improve the overall gaming experience."
+P06,retroban,modified,1,modified,8,9,5,22,The gameplay was somewhat challenging for beginners. It was easy to push boxes into corners and get stuck. Clearer instructions on grid-based movement and simpler introductory levels would make the game more accessible and enjoyable.

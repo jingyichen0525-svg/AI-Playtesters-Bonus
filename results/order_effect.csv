@@ -1,0 +1,17 @@
+game,played_first,version,mean,count
+2048,modified,modified,24.33,3
+2048,modified,original,23.0,3
+2048,original,modified,19.67,3
+2048,original,original,18.67,3
+gem-match,modified,modified,15.67,3
+gem-match,modified,original,15.67,3
+gem-match,original,modified,13.33,3
+gem-match,original,original,14.0,3
+retroban,modified,modified,18.67,3
+retroban,modified,original,16.33,3
+retroban,original,modified,20.33,3
+retroban,original,original,19.0,3
+water-sort,modified,modified,22.33,3
+water-sort,modified,original,21.0,3
+water-sort,original,modified,15.67,3
+water-sort,original,original,14.0,3

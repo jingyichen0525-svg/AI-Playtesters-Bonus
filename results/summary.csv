@@ -1,0 +1,65 @@
+rater,game,version,metric,mean,sd,n
+AI agent,2048,modified,engagement,7.6,0.55,5
+AI agent,2048,modified,functionality,9.0,0.0,5
+AI agent,2048,modified,total_30,24.2,1.1,5
+AI agent,2048,modified,willingness_to_continue,7.6,0.55,5
+AI agent,2048,original,engagement,8.0,0.0,5
+AI agent,2048,original,functionality,8.2,0.45,5
+AI agent,2048,original,total_30,24.2,0.45,5
+AI agent,2048,original,willingness_to_continue,8.0,0.0,5
+AI agent,gem-match,modified,engagement,7.0,0.0,5
+AI agent,gem-match,modified,functionality,8.0,0.0,5
+AI agent,gem-match,modified,total_30,22.0,0.0,5
+AI agent,gem-match,modified,willingness_to_continue,7.0,0.0,5
+AI agent,gem-match,original,engagement,7.0,0.0,5
+AI agent,gem-match,original,functionality,8.0,0.0,5
+AI agent,gem-match,original,total_30,22.0,0.0,5
+AI agent,gem-match,original,willingness_to_continue,7.0,0.0,5
+AI agent,retroban,modified,engagement,6.2,0.84,5
+AI agent,retroban,modified,functionality,7.8,0.45,5
+AI agent,retroban,modified,total_30,20.0,2.12,5
+AI agent,retroban,modified,willingness_to_continue,6.0,1.22,5
+AI agent,retroban,original,engagement,6.2,0.45,5
+AI agent,retroban,original,functionality,7.4,0.55,5
+AI agent,retroban,original,total_30,19.4,1.67,5
+AI agent,retroban,original,willingness_to_continue,5.8,0.84,5
+AI agent,water-sort,modified,engagement,7.0,0.0,5
+AI agent,water-sort,modified,functionality,7.2,0.45,5
+AI agent,water-sort,modified,total_30,21.2,0.45,5
+AI agent,water-sort,modified,willingness_to_continue,7.0,0.0,5
+AI agent,water-sort,original,engagement,7.0,0.0,5
+AI agent,water-sort,original,functionality,7.4,0.55,5
+AI agent,water-sort,original,total_30,21.4,0.55,5
+AI agent,water-sort,original,willingness_to_continue,7.0,0.0,5
+Humans,2048,modified,engagement,7.33,1.37,6
+Humans,2048,modified,functionality,7.67,2.58,6
+Humans,2048,modified,total_30,22.0,5.76,6
+Humans,2048,modified,willingness_to_continue,7.0,2.1,6
+Humans,2048,original,engagement,7.0,1.41,6
+Humans,2048,original,functionality,7.33,3.33,6
+Humans,2048,original,total_30,20.83,6.68,6
+Humans,2048,original,willingness_to_continue,6.5,2.43,6
+Humans,gem-match,modified,engagement,4.67,1.63,6
+Humans,gem-match,modified,functionality,6.83,2.56,6
+Humans,gem-match,modified,total_30,14.5,4.23,6
+Humans,gem-match,modified,willingness_to_continue,3.0,1.41,6
+Humans,gem-match,original,engagement,4.83,1.72,6
+Humans,gem-match,original,functionality,6.83,2.56,6
+Humans,gem-match,original,total_30,14.83,4.45,6
+Humans,gem-match,original,willingness_to_continue,3.17,1.72,6
+Humans,retroban,modified,engagement,6.67,2.34,6
+Humans,retroban,modified,functionality,7.0,1.67,6
+Humans,retroban,modified,total_30,19.5,6.35,6
+Humans,retroban,modified,willingness_to_continue,5.83,2.99,6
+Humans,retroban,original,engagement,5.83,2.64,6
+Humans,retroban,original,functionality,6.0,2.97,6
+Humans,retroban,original,total_30,17.67,8.12,6
+Humans,retroban,original,willingness_to_continue,5.83,3.19,6
+Humans,water-sort,modified,engagement,6.17,1.6,6
+Humans,water-sort,modified,functionality,7.17,2.48,6
+Humans,water-sort,modified,total_30,19.0,5.37,6
+Humans,water-sort,modified,willingness_to_continue,5.67,1.86,6
+Humans,water-sort,original,engagement,5.83,2.14,6
+Humans,water-sort,original,functionality,6.5,3.21,6
+Humans,water-sort,original,total_30,17.5,6.57,6
+Humans,water-sort,original,willingness_to_continue,5.17,1.72,6

@@ -1,0 +1,5 @@
+game,human_original_mean_total,human_modified_mean_total,human_diff_modified_minus_original,human_preferred,ai_original_mean_total,ai_modified_mean_total,ai_diff_modified_minus_original,ai_preferred,humans_preferring_modified,humans_preferring_original,humans_tied,same_preference
+water-sort,17.5,19.0,1.5,modified,21.4,21.2,-0.2,original,4,1,1,False
+gem-match,14.83,14.5,-0.33,original,22.0,22.0,0.0,tie,0,1,5,False
+2048,20.83,22.0,1.17,modified,24.2,24.2,0.0,tie,3,0,3,False
+retroban,17.67,19.5,1.83,modified,19.4,20.0,0.6,modified,4,1,1,True

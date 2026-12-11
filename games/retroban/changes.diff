@@ -1,0 +1,129 @@
+--- original/index.html
++++ modified/index.html
+@@ -140,6 +140,33 @@
+             white-space: normal;
+         }
+ 
++
++        /* [MODIFIED] Styles for the revised instructions (welcome screen + help dialog). */
++        .howto { max-width: 36em; font-size: 0.72rem; line-height: 1.5; }
++        .howto h2 { text-align: center; }
++        .howto h3 { font-size: 0.95rem; margin: 2ex 0 1ex 0; color: var(--light-color); }
++        .howto ul { margin: 0 0 1ex 1.4em; }
++        .howto li { margin-bottom: 0.8ex; }
++        .howto .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: 1ex 1em; margin: 1ex 0 1.5ex 0; }
++        .howto .legend span { display: flex; align-items: center; gap: 0.5em; }
++        .spr { flex: none; display: inline-block; width: 32px; height: 32px; vertical-align: middle;
++               background: var(--bg-color) url("images/tileset-colors-8x8.png") no-repeat; background-size: 192px 192px;
++               image-rendering: pixelated; }
++        .spr.player { background-position: -64px -64px; }
++        .spr.crate { background-position: -32px -32px; }
++        .spr.goal { background-position: -32px 0; }
++        .spr.crate-goal { background-position: -32px -64px; }
++        .spr.wall { background-position: -32px -96px; }
++        .spr.undo { background-position: -64px -32px; }
++        .spr.reset { background-position: 0 -32px; }
++        .spr.prev { background-position: -96px 0; }
++        .spr.next { background-position: -96px -32px; }
++        .spr.menu { background-position: -128px 0; }
++        .spr.help { background-position: -96px -96px; }
++        .howto kbd { font-family: inherit; padding: 0 0.3em; border: 2px solid var(--dark-color); }
++        .howto .start-row { text-align: center; margin: 3ex auto 1ex auto; }
++        .howto .hint { text-align: center; color: var(--light-color); }
++
+         dialog::backdrop {
+             background: rgba(0, 0, 0, 0.5);
+         }
+@@ -150,10 +177,29 @@
+     <main>
+         <sokoban-game></sokoban-game>
+ 
++        <!-- [MODIFIED] Welcome screen now carries the revised how-to-play instructions. -->
+         <dialog id="splash-screen">
+-            <div>
+-                <h2 style="margin: 3ex auto; text-align: center;">Welcome to Retroban!</h2>
+-                <p style="margin: 3ex auto; text-align: center;"><button>Click to start</button></p>
++            <div class="howto">
++                <h2>Welcome to Retroban!</h2>
++                <h3>Goal</h3>
++                <p>Push every <strong>box</strong> onto a <strong>goal square</strong>. The level is solved the moment all boxes sit on goals.</p>
++                <div class="legend">
++                    <span><i class="spr player"></i>You</span>
++                    <span><i class="spr crate"></i>Box</span>
++                    <span><i class="spr goal"></i>Goal square</span>
++                    <span><i class="spr crate-goal"></i>Box on a goal</span>
++                    <span><i class="spr wall"></i>Wall</span>
++                </div>
++                <h3>Rules</h3>
++                <ul>
++                    <li><strong>Move</strong> with the arrow keys. On a phone or tablet, tap the board on the side you want to walk toward.</li>
++                    <li><strong>Push</strong> a box by walking into it; it moves one square ahead of you.</li>
++                    <li>You can only <strong>push, never pull</strong>, and only <strong>one box at a time</strong> (a box cannot push another box).</li>
++                    <li><strong>Watch out:</strong> a box pushed into a corner, or flat against a wall with no goal along it, usually can never be freed.</li>
++                    <li><strong>Stuck?</strong> Press <kbd>U</kbd> to undo a step or <kbd>R</kbd> to restart the level. Fewer moves is a better score.</li>
++                </ul>
++                <p class="start-row"><button>Click to start</button></p>
++                <p class="hint">Press <kbd>H</kbd> or the <i class="spr help"></i> button any time to see this again.</p>
+             </div>
+         </dialog>
+ 
+@@ -170,22 +216,46 @@
+             <datalist id="collection-list"></datalist>
+         </dialog>
+ 
++        <!-- [MODIFIED] Help dialog rewritten: goal, tile legend, push rules, dead-end warning, grouped controls. -->
+         <dialog id="help-dialog">
+-            <div>
++            <div class="howto">
+                 <h2>How to play</h2>
+-                <p>Push the boxes onto the goals to win. The fewer moves, the better.</p>
+-                <p>Use the arrow keys to move the player. On mobile devices tap a field in the direction you want the
+-                    player to move to.</p>
+-                <p><strong>R</strong>: Restart level.</p>
+-                <p><strong>U</strong> or <strong>Z</strong>: Undo last step.</p>
+-                <p><strong>N</strong> or <strong>.</strong>: Go to next level.</p>
+-                <p><strong>P</strong> or <strong>,</strong>: Go to previous level.</p>
+-                <p><strong>C</strong> or click on collection name on the top of the page: Choose level collection.</p>
+-                <p><strong>A</strong>: Toggle player's animation.</p>
+-                <p><strong>S</strong>: Show solution.</p>
+-                <p><strong>H</strong> or <strong>?</strong>: Show this help dialog.</p>
++                <h3>Goal</h3>
++                <p>Push every <strong>box</strong> onto a <strong>goal square</strong>. The level is solved the moment all boxes sit on goals.</p>
++                <div class="legend">
++                    <span><i class="spr player"></i>You</span>
++                    <span><i class="spr crate"></i>Box</span>
++                    <span><i class="spr goal"></i>Goal square</span>
++                    <span><i class="spr crate-goal"></i>Box on a goal</span>
++                    <span><i class="spr wall"></i>Wall</span>
++                </div>
++                <h3>Rules</h3>
++                <ul>
++                    <li><strong>Move</strong> with the arrow keys. On a phone or tablet, tap the board on the side you want to walk toward.</li>
++                    <li><strong>Push</strong> a box by walking into it; it moves one square ahead of you.</li>
++                    <li>You can only <strong>push, never pull</strong>, and only <strong>one box at a time</strong> (a box cannot push another box).</li>
++                    <li><strong>Watch out:</strong> a box pushed into a corner, or flat against a wall with no goal along it, usually can never be freed.</li>
++                    <li><strong>Stuck?</strong> Press <kbd>U</kbd> to undo a step or <kbd>R</kbd> to restart the level. Fewer moves is a better score.</li>
++                </ul>
++                <h3>Buttons under the board</h3>
++                <div class="legend">
++                    <span><i class="spr prev"></i>Previous level</span>
++                    <span><i class="spr reset"></i>Restart level</span>
++                    <span><i class="spr menu"></i>Menu / settings</span>
++                    <span><i class="spr help"></i>This help</span>
++                    <span><i class="spr undo"></i>Undo one step</span>
++                    <span><i class="spr next"></i>Next level</span>
++                </div>
++                <h3>Keyboard shortcuts</h3>
++                <ul>
++                    <li><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd> Move</li>
++                    <li><kbd>U</kbd> or <kbd>Z</kbd> Undo &middot; <kbd>R</kbd> Restart level</li>
++                    <li><kbd>N</kbd> or <kbd>.</kbd> Next level &middot; <kbd>P</kbd> or <kbd>,</kbd> Previous level</li>
++                    <li><kbd>C</kbd> (or click the collection name at the top) Choose a level collection</li>
++                    <li><kbd>S</kbd> Show the solution &middot; <kbd>A</kbd> Toggle player animation &middot; <kbd>H</kbd> or <kbd>?</kbd> This help</li>
++                </ul>
+                 <p>Copyright &copy; 2025 Oliver Lau &lt;oliverⓐersatzworld.net&gt;</p>
+-                <p><button>OK</button></p>
++                <p class="start-row"><button>OK</button></p>
+             </div>
+         </dialog>
+ 

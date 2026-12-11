@@ -1,0 +1,25 @@
+--- original/game.js
++++ modified/game.js
+@@ -35,9 +35,9 @@
+ 
+   function newGame() {
+     newBoard();
+-    score = 0; moves = 20; sel = null; busy = false;
++    score = 0; moves = 30; sel = null; busy = false; // [MODIFIED] 20 -> 30 moves
+     best = bestKey();
+-    scoreEl.textContent = '0'; movesEl.textContent = '20'; bestEl.textContent = String(best);
++    scoreEl.textContent = '0'; movesEl.textContent = '30'; bestEl.textContent = String(best);
+     messageEl.textContent = 'Swap adjacent gems to match three or more.';
+     draw();
+   }
+--- original/index.html
++++ modified/index.html
+@@ -15,7 +15,7 @@
+ 
+     <section class="hud" aria-label="Game statistics">
+       <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div>
+-      <div class="stat"><span class="stat-label">Moves</span><span class="stat-value" id="moves">20</span></div>
++      <div class="stat"><span class="stat-label">Moves</span><span class="stat-value" id="moves">30</span></div>
+       <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="best">0</span></div>
+     </section>
+ 

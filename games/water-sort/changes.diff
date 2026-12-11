@@ -1,0 +1,25 @@
+--- original/water-sort/index.html
++++ modified/water-sort/index.html
+@@ -58,7 +58,21 @@
+     cursor: pointer;
+     transition: transform .16s cubic-bezier(.3,.75,.4,1), border-color .16s;
+   }
+-  .tube.sel { transform: translateY(-10px); border-color: rgba(255,255,255,.6); }
++  /* [MODIFIED] Selected tube made much more obvious (same lift as before): thick gold outline,
++     outer glow and a gentle pulse. Nothing else changes. */
++  .tube.sel {
++    transform: translateY(-10px);
++    border: 3px solid #ffd23f; border-top: none;
++    background: rgba(255,210,63,.14);
++    box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 0 22px 4px rgba(255,210,63,.65);
++    z-index: 2;
++    animation: selPulse 1s ease-in-out infinite;
++  }
++  @keyframes selPulse {
++    0%,100% { box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 0 22px 4px rgba(255,210,63,.65); }
++    50%     { box-shadow: 0 0 0 5px rgba(255,210,63,.20), 0 0 30px 8px rgba(255,210,63,.85); }
++  }
++  @media (prefers-reduced-motion: reduce) { .tube.sel { animation: none; } }
+   .tube.done { border-color: rgba(120,235,160,.75); box-shadow: 0 0 0 2px rgba(120,235,160,.22); }
+   .tube.nope { animation: nope .3s ease; }
+   @keyframes nope { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }

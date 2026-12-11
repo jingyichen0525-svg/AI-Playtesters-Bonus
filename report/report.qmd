@@ -1,0 +1,458 @@
+---
+title: "AI Agents as Playtesters"
+subtitle: "A/B testing four mini-game modifications with human players and an LLM agent"
+author: "Jingyi Chen"
+date: "December 11, 2026"
+date-format: "MMMM D, YYYY"
+format:
+  typst:
+    papersize: us-letter
+    margin:
+      x: 1in
+      y: 0.9in
+    fontsize: 11pt
+    section-numbering: "1.1"
+    fig-format: png
+    fig-dpi: 300
+    output-file: Chen_Jingyi_Bonus_Report.pdf
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{=typst}
+#show table: set text(size: 9pt)
+#show table: set par(justify: false)
+#show figure.caption: set text(size: 9.5pt)
+#show raw.where(block: true): set text(size: 7.4pt)
+```
+
+```{r setup}
+# Every number in this report is computed from the repository's data files when the
+# report renders. Directional claims made in the text are checked with stopifnot(),
+# so the render stops if the data do not support them.
+root <- ".."
+h <- read.csv(file.path(root, "data/human_scores.csv"), stringsAsFactors = FALSE)
+a <- read.csv(file.path(root, "data/ai_scores.csv"), stringsAsFactors = FALSE)
+G  <- c("water-sort", "gem-match", "2048", "retroban")
+GN <- c("water-sort" = "Water Sort", "gem-match" = "Gem Match", "2048" = "2048", "retroban" = "Retroban")
+M  <- c("engagement", "functionality", "willingness_to_continue", "total_30")
+MN <- c(engagement = "Engagement", functionality = "Functionality",
+        willingness_to_continue = "Willingness to continue", total_30 = "Total (/30)")
+V  <- c("original", "modified")
+stopifnot(nrow(h) == 48, nrow(a) == 40,
+          all(table(h$game, h$version) == 6), all(table(a$game, a$version) == 5))
+
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+f2 <- function(x) formatC(x, format = "f", digits = 2)
+sgn <- function(x) ifelse(x > 0, paste0("+", f1(x)), ifelse(x < 0, paste0("−", f1(abs(x))), "0.0"))
+cell <- function(d, g, v, m) d[d$game == g & d$version == v, m]
+mn <- function(d, g, v, m) mean(cell(d, g, v, m))
+sdv <- function(d, g, v, m) sd(cell(d, g, v, m))
+msd <- function(d, g, v, m) paste0(f1(mn(d, g, v, m)), " ± ", f1(sdv(d, g, v, m)))
+dif <- function(d, g, m = "total_30") mn(d, g, "modified", m) - mn(d, g, "original", m)
+
+# paired human differences (modified - original) per participant
+pd <- sapply(G, function(g) {
+  o <- h[h$game == g & h$version == "original", ]; o <- o[order(o$participant_id), ]
+  m <- h[h$game == g & h$version == "modified", ]; m <- m[order(m$participant_id), ]
+  stopifnot(identical(o$participant_id, m$participant_id))
+  setNames(m$total_30 - o$total_30, m$participant_id)
+})
+npref <- function(g) c(mod = sum(pd[, g] > 0), orig = sum(pd[, g] < 0), tie = sum(pd[, g] == 0))
+ci <- function(g) { d <- pd[, g]; t.test(d)$conf.int }
+
+# AI free-text pros / cons / rationale
+atxt <- tolower(paste(a$functionality_pros, a$functionality_cons, a$rationale))
+acnt <- function(g, v, pat) sum(a$game == g & a$version %in% v & grepl(pat, atxt[seq_len(nrow(a))]))
+pcnt <- function(g, v, pat) sum(a$game == g & a$version %in% v & grepl(pat, tolower(a$functionality_pros)))
+
+# human comments
+hcom <- function(pid, g, v) h$comments[h$participant_id == pid & h$game == g & h$version == v]
+has <- function(pid, g, v, s) grepl(s, hcom(pid, g, v), fixed = TRUE)
+
+# AI session statistics from the per-trial JSON logs
+js <- list.files(file.path(root, "agent/logs"), pattern = "^T[0-9]+\\.json$", full.names = TRUE)
+num <- function(txt, key) as.numeric(sub(paste0('.*"', key, '": ([0-9.]+).*'), "\\1",
+                                         grep(paste0('"', key, '":'), txt, value = TRUE)[1]))
+logs <- do.call(rbind, lapply(js, function(f) {
+  t <- readLines(f, warn = FALSE)
+  data.frame(trial_id = sub("\\.json$", "", basename(f)), actions = num(t, "actions"),
+             minutes = num(t, "minutes"), tin = num(t, "tokens_in"), tout = num(t, "tokens_out"))
+}))
+logs <- merge(logs, a[, c("trial_id", "game", "version")], by = "trial_id")
+stopifnot(nrow(logs) == 40)
+big <- function(x) formatC(x, format = "d", big.mark = ",")
+order_means <- tapply(h$total_30, h$play_order, mean)
+order_gap <- max(sapply(G, function(g) { x <- h[h$game == g, ]; abs(diff(tapply(x$total_30, x$play_order, mean))) }))
+```
+
+# Summary {.unnumbered}
+
+I changed one design element in each of four browser mini-games (Water Sort, Gem Match, 2048 and Retroban, a Sokoban clone). I then compared how six human players and an AI agent rated the original and modified versions. Both groups used the same three 1–10 ratings: engagement, functionality and willingness to continue, for a total out of 30.
+
+Humans gave the modified version a higher mean total in three of the four games:
+
+- Water Sort: `r sgn(dif(h,"water-sort"))` points
+- 2048: `r sgn(dif(h,"2048"))` points
+- Retroban: `r sgn(dif(h,"retroban"))` points
+
+Gem Match stayed essentially unchanged (`r sgn(dif(h,"gem-match"))`). The AI agent preferred the same version as humans only for Retroban (`r sgn(dif(a,"retroban"))`). It rated the two versions of 2048 and of Gem Match identically on total score, and Water Sort differed by only `r f1(abs(dif(a,"water-sort")))` points.
+
+The agent's scores varied far less than human scores. Its standard deviation for a version's total was at most `r f1(max(tapply(a$total_30, paste(a$game,a$version), sd)))`, against `r f1(min(tapply(h$total_30, paste(h$game,h$version), sd)))`–`r f1(max(tapply(h$total_30, paste(h$game,h$version), sd)))` for humans. It also missed the boredom that drove human ratings of Gem Match. On the other hand, it reported the same clarity and layout problems that humans described, and it found a genuine interface bug in Water Sort.
+
+```{r claims-summary}
+stopifnot(dif(h,"water-sort") > 0, dif(h,"2048") > 0, dif(h,"retroban") > 0,
+          dif(a,"retroban") > 0, dif(a,"2048") == 0, dif(a,"gem-match") == 0,
+          dif(a,"water-sort") < 0, abs(dif(a,"water-sort")) < 0.5)
+```
+
+# Game modifications
+
+Each game received exactly one change. Rules, levels, art, sound and scoring were otherwise identical between versions, so a difference in ratings can be attributed to that change. The exact code differences are in `games/<game>/changes.diff` in the repository, and every changed line in the modified builds is marked `[MODIFIED]`.
+
+| Game | Design element | Original version | Modified version | Expected effect |
+|:------------|:--------------|:----------------------|:------------------------------|:-------------------|
+| Water Sort | Visual design: selection feedback | The selected tube lifts 10 px and its outline turns light grey | Same lift, plus a thick gold outline, gold tint, outer glow and slow pulse | Fewer mis-taps; higher functionality |
+| Gem Match | Difficulty / reward: move budget | 20 moves per board | 30 moves per board | Longer, more rewarding rounds; higher engagement and willingness to continue |
+| 2048 | Instructions | One sentence: use the arrow keys; equal tiles merge | A "How to play" box in the same place, with five numbered rules (move, merge, new tile, score, goal and game over) and a two-step worked example drawn in the game's tile colours | Clearer rules for new players; higher functionality |
+| Retroban | Instructions / tutorial | Welcome screen says only "Welcome to Retroban! Click to start"; the help dialog lists key bindings | The welcome screen and help dialog teach the goal, show a sprite legend (player, box, goal, box on goal, wall), and explain push-only and one-box rules, the corner dead-end trap, and undo/restart | Fewer stuck levels; higher functionality and willingness to continue |
+
+: Design change made to each game. {#tbl-mods}
+
+# Experimental procedure
+
+## Test builds and blinding
+
+I packaged the original and modified build of each game to run offline from a local folder in Google Chrome. Players and the agent only ever saw the builds labelled **Version A** and **Version B**. Which letter was the modified build was drawn at random for each game, with seed 364321 (`human_study/version_labels.csv`).
+
+Some packaging changes were needed to run the games offline, and they were identical in both versions of a game:
+
+- Each build's saved data was kept separate, so version B could not load version A's progress.
+- Retroban's level packs and sounds were embedded in the page.
+- Water Sort used an English-only copy of its interface text.
+
+The `[MODIFIED]` code comments were removed from the playtest copies, so an agent that read the page could not tell which version was which.
+
+## Human A/B test
+
+Six participants (P01–P06), none of whom had played either version of any of the four games, each played **both versions of all four games**. All six played in Google Chrome on a laptop or desktop computer. Each opened a rating page (`START.html`), selected their participant ID and played the games in the order the page assigned. They were asked to play each version for about five minutes, or until the game ended, and to rate it immediately afterwards. They gave three 1–10 ratings plus an optional comment on what worked and what did not. The page exported a CSV containing the participant ID only.
+
+For each game, three participants were randomly assigned to play the original version first and the other three to play the modified version first (@tbl-order). Participants knew only the labels A and B. All six played the games in the same order: Water Sort, Gem Match, 2048, Retroban.
+
+```{r tbl-order}
+#| tbl-cap: "Version each participant played first, by game (from `data/human_scores.csv`)."
+of <- unique(h[, c("participant_id", "game", "played_first")])
+tab <- reshape(of, idvar = "participant_id", timevar = "game", direction = "wide")
+names(tab) <- sub("played_first\\.", "", names(tab))
+tab <- tab[order(tab$participant_id), c("participant_id", G)]
+stopifnot(all(sapply(G, function(g) sum(tab[[g]] == "original")) == 3))
+tab[G] <- lapply(tab[G], function(x) ifelse(x == "original", "Original", "Modified"))
+names(tab) <- c("Participant", GN[G])
+knitr::kable(tab, row.names = FALSE, align = "lcccc")
+```
+
+## AI agent A/B test
+
+**Tool and model.** I evaluated the games with a custom agent, `agent/playtest_agent.py`. The agent drives a Chromium browser through Playwright and is controlled by OpenAI's `r unique(a$model)` model through the OpenAI Responses API. OpenAI describes this model as built for visual reasoning and computer use.
+
+I used Claude (Anthropic) to help implement the game modifications, the harness and the analysis scripts. Every gameplay decision and rating in the AI test came from the OpenAI model, so the evaluating agent was independent of the one that made the modifications.
+
+**Trials.** I ran 40 independent sessions on `r unique(a$session_date)`: 4 games × 2 versions × 5 trials. Each trial unzipped one blinded, single-version packet and opened it in a fresh browser with empty storage. The agent therefore played one version, without knowing which, with no memory of other trials, and with no access to the human ratings. Trial IDs (T01–T40) were shuffled. `agent/trial_schedule.csv` maps each ID to its game, version and Trial 1–5 label.
+
+**How the agent plays.** Each turn, the model received three things:
+
+- a screenshot of a 1000 × 800 window with a faint 100 px coordinate grid
+- the page's visible text
+- its own recent notes
+
+It replied with exactly one JSON action: click, key press, scroll, wait or finish. The API's JSON mode enforced a single action per turn. These were the only actions available, so the agent could not read source code or leave the game.
+
+A session ended after 40 actions or 8 minutes, and the agent could finish once it had taken 30 actions. Across the 40 trials it took `r min(logs$actions)`–`r max(logs$actions)` actions in `r f1(min(logs$minutes))`–`r f1(max(logs$minutes))` minutes. Retroban sessions were the longest, at `r f1(min(logs$minutes[logs$game=="retroban"]))`–`r f1(max(logs$minutes[logs$game=="retroban"]))` minutes. The run used `r big(sum(logs$tin))` input and `r big(sum(logs$tout))` output tokens.
+
+At the end of each session the agent received its notes and a final screenshot and wrote the report the prompt asked for: a play log plus a JSON block with the three integer ratings and functionality pros and cons. Before the main run I ran two pilot trials to test the harness. These were rerun with the final version of the agent, and only the final run is reported.
+
+**Prompt.** Every trial used the same prompt template (Appendix A; the exact per-trial prompts are in `agent/prompts/`). It asked the agent to play for about five minutes, to judge only from gameplay without reading source code or using autoplay, "Watch AI" or solution features, and to keep short notes before rating. Full logs of every turn and the final reports are in `agent/logs/`, with the first and last screenshot of each trial in `agent/logs/screens/`.
+
+# Results
+
+All raw scores are in the repository: `data/human_scores.csv` has 48 rows (6 participants × 4 games × 2 versions, with play order) and `data/ai_scores.csv` has 40 rows (Trial 1–5 for each game and version, with the agent's pros, cons and rationale). Tables and figures are computed from these files, and `analysis/run_analysis.py` reproduces the summary tables. Every participant's individual ratings, with play order, are listed in Appendix B.
+
+## Total scores
+
+```{r tbl-totals}
+#| tbl-cap: "Total score out of 30, mean ± SD. Humans: n = 6 per version. AI: n = 5 trials per version. \"Humans mod / orig / tie\" counts how many of the six participants rated the modified version higher, lower or the same."
+tt <- do.call(rbind, lapply(G, function(g) data.frame(
+  Game = GN[g],
+  `Humans: original` = msd(h, g, "original", "total_30"),
+  `Humans: modified` = msd(h, g, "modified", "total_30"),
+  `Humans mod / orig / tie` = paste(npref(g), collapse = " / "),
+  `AI: original` = msd(a, g, "original", "total_30"),
+  `AI: modified` = msd(a, g, "modified", "total_30"),
+  check.names = FALSE)))
+knitr::kable(tt, row.names = FALSE, align = "lccccc")
+```
+
+```{r fig-totals}
+#| fig-cap: "Mean total score by game and version, humans (left, n = 6 per bar) and AI agent (right, n = 5 trials per bar). Error bars show ±1 SD."
+#| fig-width: 7.5
+#| fig-height: 3.3
+cols <- c(original = "#257de0", modified = "#f47230")
+bars <- function(d, m, ymax, main) {
+  mu <- sapply(G, function(g) sapply(V, function(v) mn(d, g, v, m)))
+  s  <- sapply(G, function(g) sapply(V, function(v) sdv(d, g, v, m)))
+  bp <- barplot(mu, beside = TRUE, col = cols, border = NA, ylim = c(0, ymax * 1.12),
+                names.arg = rep("", length(G)), las = 1, cex.axis = 0.75, main = main,
+                cex.main = 0.9, font.main = 1, space = c(0.1, 0.6))
+  abline(h = pretty(c(0, ymax)), col = "#e6e6e6", lwd = 0.8)
+  barplot(mu, beside = TRUE, col = cols, border = NA, add = TRUE, axes = FALSE,
+          names.arg = rep("", length(G)), space = c(0.1, 0.6))
+  arrows(bp, pmax(mu - s, 0), bp, mu + s, angle = 90, code = 3, length = 0.03, col = "#666666")
+  text(bp, mu + s + ymax * 0.04, f1(mu), cex = 0.62)
+  mtext(GN[G], side = 1, at = colMeans(bp), line = 0.5, cex = 0.62)
+}
+top_legend <- function() {
+  par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+  plot.new()
+  legend("top", fill = cols, legend = c("Original", "Modified"), border = NA, bty = "n",
+         horiz = TRUE, cex = 0.8, xpd = NA)
+}
+par(mfrow = c(1, 2), mar = c(2.2, 3, 2, 0.5), mgp = c(2, 0.6, 0), oma = c(0, 0, 1.6, 0))
+bars(h, "total_30", 30, "Humans")
+mtext("Mean total (out of 30)", side = 2, line = 2, cex = 0.7)
+bars(a, "total_30", 30, "AI agent")
+top_legend()
+```
+
+The human paired differences (modified minus original, for the same participant) averaged `r sgn(mean(pd[,"water-sort"]))` for Water Sort, `r sgn(mean(pd[,"gem-match"]))` for Gem Match, `r sgn(mean(pd[,"2048"]))` for 2048 and `r sgn(mean(pd[,"retroban"]))` for Retroban. With six participants, every 95% confidence interval for these differences includes zero. For example, Retroban's is [`r f1(ci("retroban")[1])`, `r f1(ci("retroban")[2])`]. The results are therefore descriptive and not statistically significant.
+
+```{r claims-ci}
+stopifnot(all(sapply(G, function(g) { x <- ci(g); x[1] < 0 && x[2] > 0 })))
+```
+
+## Ratings by category
+
+```{r tbl-cat}
+#| tbl-cap: "Mean ± SD for each rating category (1–10), by game and version."
+rows <- list()
+for (g in G) for (m in M[1:3]) rows[[length(rows) + 1]] <- data.frame(
+  Game = GN[g], Category = MN[m],
+  `Humans: original` = msd(h, g, "original", m), `Humans: modified` = msd(h, g, "modified", m),
+  `AI: original` = msd(a, g, "original", m), `AI: modified` = msd(a, g, "modified", m),
+  check.names = FALSE)
+knitr::kable(do.call(rbind, rows), row.names = FALSE, align = "llcccc")
+```
+
+```{r fig-cat}
+#| fig-cap: "Mean rating by category, game and version. Humans (left) and AI agent (right). Error bars show ±1 SD."
+#| fig-width: 7.5
+#| fig-height: 7
+par(mfrow = c(3, 2), mar = c(2.2, 3, 2, 0.5), mgp = c(2, 0.6, 0), oma = c(0, 0, 1.6, 0))
+for (m in M[1:3]) {
+  bars(h, m, 10, paste(MN[m], "· Humans"))
+  bars(a, m, 10, paste(MN[m], "· AI agent"))
+}
+top_legend()
+```
+
+## AI trial results
+
+```{r tbl-ai}
+#| tbl-cap: "Every AI trial's ratings as engagement / functionality / willingness to continue, with the total in brackets (from `data/ai_scores.csv`)."
+ai_tab <- do.call(rbind, lapply(G, function(g) do.call(rbind, lapply(V, function(v) {
+  x <- a[a$game == g & a$version == v, ]; x <- x[order(x$trial), ]
+  cells <- paste0(x$engagement, "/", x$functionality, "/", x$willingness_to_continue, " (", x$total_30, ")")
+  setNames(data.frame(GN[g], tools::toTitleCase(v), t(cells), check.names = FALSE),
+           c("Game", "Version", x$trial))
+}))))
+knitr::kable(ai_tab, row.names = FALSE, align = "llccccc")
+```
+
+## Functionality pros and cons
+
+@tbl-proscons summarises what participants wrote and what the agent listed as pros and cons. Quotations are verbatim from `data/human_scores.csv`. Counts such as "4 of 5" refer to the agent's five trials of that version.
+
+```{r claims-proscons}
+stopifnot(
+  has("P01","water-sort","original","I got stuck on level 6"),
+  has("P04","water-sort","modified","the highlight is much obvious"),
+  has("P05","water-sort","modified","Highlighting does help to make the game control clearer."),
+  has("P06","water-sort","modified","The lighting effects were brighter"),
+  has("P03","water-sort","modified","the selected bottle has changed from being highlighted in yellow to being white"),
+  has("P02","gem-match","original","The color brightness is a bit too high"),
+  has("P01","gem-match","modified","there's no reward system at all"),
+  has("P03","gem-match","modified","There is no animation when blocks are cleared"),
+  has("P04","gem-match","modified","I don't see the point of the modification"),
+  has("P05","gem-match","modified","I feel like 30 moves is bit too much."),
+  has("P02","2048","original","The game explanation is unclear."),
+  has("P02","2048","modified","The game is explained very clearly."),
+  has("P04","2048","modified","The more detailed instruction is nice to have"),
+  has("P04","retroban","original","don't know how the game works"),
+  has("P02","retroban","original","Need an explanation of the game."),
+  has("P02","retroban","original","It will be better if we can pull the box."),
+  has("P03","retroban","modified","the beginner tutorial is more prominent"),
+  has("P05","retroban","modified","The instructions before starting does help"),
+  has("P06","retroban","original","an undo feature would improve the overall gaming experience"),
+  has("P04","retroban","modified","the game is too difficult, unable to win"))
+n_ws_bug   <- acnt("water-sort", V, "no moves left|no-moves-left|no moves were left")
+n_ws_hl    <- pcnt("water-sort", "modified", "highlight")
+n_rb_start <- acnt("retroban", "modified", "start button")
+n_rb_icon  <- acnt("retroban", "original", "unlabel|icon")
+n_rb_help  <- acnt("retroban", "original", "until help|until opening help|no written instructions|instructions are not visible|not visible until")
+n_48_off_o <- acnt("2048", "original", "offline"); n_48_off_m <- acnt("2048", "modified", "offline")
+n_48_rout  <- acnt("2048", "modified", "routine")
+n_gm_round <- acnt("gem-match", V, "round-end|end-of-round|end of the round|round end|finish the round|how the round ends")
+nodiff_2048 <- sum(sapply(sprintf("P%02d", 1:6), function(p) any(grepl("differen", h$comments[h$participant_id == p & h$game == "2048"]))))
+stopifnot(n_ws_bug == 10, n_ws_hl == 4, n_rb_start == 5, n_48_off_m == 0, n_gm_round == 10, nodiff_2048 == 4)
+```
+
+| Game · version | Human participants | AI agent |
+|:----------------|:---------------------------------------------|:--------------------------------------------|
+| Water Sort · original | Easy to pick up, but repetitive with little positive feedback. No hint when stuck: "I got stuck on level 6 and have no idea what my next move should be" (P01). | Clear rules and visible selection lift. A "No moves left — undo or restart" message appears behind the level-complete screen; the instructions reappear at level 2. |
+| Water Sort · modified | "The highlight is much obvious" (P04); "Highlighting does help to make the game control clearer" (P05); "The lighting effects were brighter" (P06). The core gameplay still felt repetitive. | Selection highlighting listed as a pro in `r n_ws_hl` of 5 trials. The same "No moves left" message is reported. |
+| Gem Match · original | Boring, with no clear goal or reward; "The color brightness is a bit too high" (P02). | Responsive swaps and satisfying cascades. The board did not fit the 1000 × 800 window, and the end of the round was not reached. |
+| Gem Match · modified | Only two participants commented on the move change: "I don't see the point of the modification" (P04) and "I feel like 30 moves is bit too much" (P05). Also "There is no animation when blocks are cleared" (P03) and "there's no reward system at all" (P01). | Same pros and cons as the original. No trial ran out of moves. |
+| 2048 · original | Classic and responsive; "The game explanation is unclear" (P02). | Responsive controls; Undo works. The board needed scrolling, and an "offline play unavailable" notice was listed in `r n_48_off_o` of 5 trials. |
+| 2048 · modified | "The game is explained very clearly" (P02); "The more detailed instruction is nice to have" (P04). | Clear rules for moving, merging, scoring and undo. The only con was the need to scroll. |
+| Retroban · original | "Don't know how the game works, I have to figure out myself" (P04); "Need an explanation of the game" (P02). Levels felt impossible: "It will be better if we can pull the box" (P02). | Reliable pushing, undo and restart. Toolbar icons unlabeled or unclear (`r n_rb_icon` of 5); instructions not visible until Help is opened (`r n_rb_help` of 5). |
+| Retroban · modified | "The beginner tutorial is more prominent" (P03); "The instructions before starting does help" (P05). Still hard: "the game is too difficult, unable to win" (P04). | The rules and the dead-end warning are explained. The start button sat below the visible window (`r n_rb_start` of 5). |
+
+: Main functionality pros and cons reported for each version. {#tbl-proscons}
+
+## Order effect
+
+Order had almost no influence on ratings. Across all 48 ratings, participants gave the version they played first a mean total of `r f1(order_means["1"])` and the version they played second `r f1(order_means["2"])`. Within each game, the gap between first and second play was at most `r f1(order_gap)` points.
+
+# Human–AI comparison
+
+```{r tbl-compare}
+#| tbl-cap: "Preferred version by mean total score (difference = modified − original)."
+pref <- function(x) ifelse(x > 0, "Modified", ifelse(x < 0, "Original", "Tie"))
+cmp <- data.frame(Game = GN[G],
+  `Humans prefer` = paste0(pref(sapply(G, function(g) dif(h, g))), " (", sgn(sapply(G, function(g) dif(h, g))), ")"),
+  `AI prefers` = paste0(pref(sapply(G, function(g) dif(a, g))), " (", sgn(sapply(G, function(g) dif(a, g))), ")"),
+  `Same preference?` = c("No", "No; neither group showed an effect", "Partly; both raised functionality", "Yes"),
+  check.names = FALSE)
+knitr::kable(cmp, row.names = FALSE, align = "llll")
+```
+
+Humans and the agent preferred the same version only for Retroban. The agent rated the two versions of 2048 and of Gem Match exactly the same on total score, and leaned `r f1(abs(dif(a,"water-sort")))` points the other way on Water Sort. The agent agreed with humans more on *what* worked or failed than on *how much* they enjoyed a game.
+
+**Water Sort: disagreement.** Humans rated the modified version `r f1(dif(h,"water-sort"))` points higher, and `r npref("water-sort")["mod"]` of 6 preferred it. Three participants named the stronger highlight as the reason (P04, P05, P06), and a fourth (P03) noticed that the selected tube looked different.
+
+The agent noticed the highlight too, listing it as a pro in `r n_ws_hl` of 5 modified trials. Even so, its functionality rating did not rise (`r f1(mn(a,"water-sort","original","functionality"))` → `r f1(mn(a,"water-sort","modified","functionality"))`). The most likely reason is that the agent clicks exact coordinates and rereads every screenshot, so it never loses track of which tube is selected. Clearer selection feedback helps human perception but does nothing for it.
+
+Participants also found the core gameplay repetitive in both versions. Only the agent reported a genuine interface bug: a "No moves left — undo or restart" message displayed behind the level-complete screen, which it mentioned in all `r n_ws_bug` of its Water Sort trials, in both versions.
+
+**Gem Match: agreement that the change had no effect, for different reasons.** Neither group responded to 30 moves instead of 20:
+
+- **Humans:** `r npref("gem-match")["tie"]` of 6 gave both versions the same total, and the mean difference was `r sgn(dif(h,"gem-match"))`. Most did not notice the change, and the two who commented on it saw no benefit (P04, P05).
+- **AI:** all ten trials gave identical ratings of `r paste(unique(a$engagement[a$game=="gem-match"]), unique(a$functionality[a$game=="gem-match"]), unique(a$willingness_to_continue[a$game=="gem-match"]), sep = "/")`. The agent never reached the end of a round. Its logs show that in the original version it had used 17–19 of the 20 moves when the session ended (four of five trials report the count), and in the modified version 11–13 of 30 moves remained. It therefore never experienced running out of moves, which is what the change targets.
+
+Gem Match also produced the largest gap in level between the groups. Humans rated it the lowest of the four games (`r f1(mean(h$total_30[h$game=="gem-match"]))`/30, willingness to continue `r f1(mean(h$willingness_to_continue[h$game=="gem-match"]))`/10), citing boredom, no clear goal or reward, and missing clearing animations. The agent rated it `r f1(mean(a$total_30[a$game=="gem-match"]))`/30, its second-highest game, and gave no sign of boredom.
+
+```{r claims-gem}
+stopifnot(npref("gem-match")["tie"] == 5,
+          length(unique(paste(a$engagement, a$functionality, a$willingness_to_continue)[a$game == "gem-match"])) == 1,
+          which.min(tapply(h$total_30, h$game, mean)) == which(names(tapply(h$total_30, h$game, mean)) == "gem-match"),
+          names(sort(tapply(a$total_30, a$game, mean), decreasing = TRUE))[2] == "gem-match")
+```
+
+**2048: agreement in the targeted category.** The new instructions target clarity, and both groups raised their functionality rating:
+
+- **Humans:** `r f1(mn(h,"2048","original","functionality"))` → `r f1(mn(h,"2048","modified","functionality"))`.
+- **AI:** `r f1(mn(a,"2048","original","functionality"))` → `r f1(mn(a,"2048","modified","functionality"))`, with all five modified trials giving `r unique(cell(a,"2048","modified","functionality"))`.
+
+The agent's total did not change because its engagement and willingness to continue fell by `r f1(abs(dif(a,"2048","engagement")))`. Two of its modified trials described the repeated moves as "routine", which reflects normal variation between sessions rather than a reaction to the instructions.
+
+The agent reads all page text, so it credited the explanation more consistently than humans did. Among humans, P02 and P04 praised the new instructions, but `r nodiff_2048` of 6 participants said they noticed little or no difference between the versions. Most already knew 2048 ("Zero learning curve", P01).
+
+```{r claims-2048}
+stopifnot(dif(h,"2048","functionality") > 0, dif(a,"2048","functionality") > 0,
+          all(cell(a,"2048","modified","functionality") == 9),
+          dif(a,"2048","engagement") < 0, dif(a,"2048","willingness_to_continue") < 0, n_48_rout == 2)
+```
+
+**Retroban: agreement.** Both groups preferred the version with the welcome-screen tutorial: humans by `r sgn(dif(h,"retroban"))` (`r npref("retroban")["mod"]` of 6 preferred it) and the agent by `r sgn(dif(a,"retroban"))`, with functionality `r f1(mn(a,"retroban","original","functionality"))` → `r f1(mn(a,"retroban","modified","functionality"))`. They gave the same reasons:
+
+- **Original:** players did not know how the game worked (P02, P04), and the agent complained of unlabeled icons and instructions hidden in Help.
+- **Modified:** players said the tutorial helped (P03, P05).
+
+P06 asked for "an undo feature", although both versions have one (the U key and an undo button). That suggests the original's controls were hard to discover.
+
+The agent also identified a cost of the modification. On a laptop-height window, the longer welcome screen pushed the start button below the visible area, and all `r n_rb_start` modified trials mentioned this. Willingness to continue barely moved in either group, because both still found the levels difficult and full of dead ends.
+
+```{r claims-retro}
+stopifnot(dif(h,"retroban","functionality") > 0, dif(a,"retroban","functionality") > 0)
+```
+
+**Overall.** The agent is not a substitute for human playtesters when the question is engagement:
+
+- **Its ratings clustered.** The standard deviation of a version's total was at most `r f1(max(tapply(a$total_30, paste(a$game,a$version), sd)))`, and many trials gave exactly 7/8/7.
+- **It rated generously.** Its mean total was `r f1(mean(a$total_30))`, against `r f1(mean(h$total_30))` for humans.
+- **It missed what humans felt.** It did not register boredom or visual discomfort, which decided human ratings of Gem Match.
+- **It could not judge a change it never encountered** within a short session, such as the move budget.
+
+As a functionality and quality-assurance tester, however, it was consistent and useful. It found a real bug that no participant reported, flagged layout problems, and identified the same instruction gaps in Retroban and 2048 that participants described. A practical workflow would use agents for fast, repeatable functionality checks and keep human players for engagement and enjoyment.
+
+# Limitations
+
+- **Small samples.** Each version was rated by 6 humans and 5 agent trials, so the differences are descriptive and none is statistically significant. A single participant can move a mean noticeably. P04's paired differences were `r sgn(pd["P04","water-sort"])` for Water Sort and `r sgn(pd["P04","retroban"])` for Retroban, larger than any other participant's.
+- **Different designs for humans and the agent.** Each human rated both versions back to back (within-subject), which invites direct comparison. Each agent trial saw one version in isolation (between-subject). This alone can make humans report larger differences than the agent.
+- **Order and fatigue.** Counterbalancing was done within each game, but every participant played the four games in the same order, so fatigue may have affected later games, particularly Retroban.
+- **Convenience sample.** Participants were not screened for gaming experience. Several already knew games like 2048, which limits what instruction changes can show.
+- **Agent session length and window.** Sessions were capped at 40 actions (`r f1(min(logs$minutes))`–`r f1(max(logs$minutes))` minutes), so the agent never finished a Gem Match round. It played in a fixed 1000 × 800 window, where some boards and the Retroban start button required scrolling, and it reads all page text, which may amplify the effect of instruction changes.
+- **Different rules for humans and the agent.** The agent was told not to use autoplay features, but participants were not, and one participant mentioned enjoying 2048's built-in AI mode.
+- **Offline packaging.** Run from a local folder, 2048 shows an "offline play unavailable" notice. The agent listed it as a con in `r n_48_off_o` of 5 original trials and `r n_48_off_m` of 5 modified trials, probably because the longer instructions pushed the notice further down the page. This may have slightly lowered its functionality ratings for the original.
+- **One change per game.** Each comparison tests one specific modification, so the results may not generalize to other changes or other games.
+
+# Repository {.unnumbered}
+
+All materials are in <https://github.com/jingyichen0525-svg/AI-Playtesters-Bonus>:
+
+- `games/`: original and modified source of each game, with `changes.diff`
+- `agent/`: the agent code (`playtest_agent.py`), the prompt template and the 40 per-trial prompts, the trial schedule, and full logs and screenshots of every trial
+- `data/`: `human_scores.csv`, `ai_scores.csv` and the participants' raw rating files
+- `results/`: summary tables and figures produced by `analysis/run_analysis.py`
+- `README.md`: setup and reproduction steps
+
+The repository contains no API keys. Participants are identified only by ID.
+
+# Appendix A: AI agent prompt template {.unnumbered}
+
+Each trial's prompt replaced `<TRIAL_ID>`, `<game>`, `<Game name>` and `<one-line description>` with that trial's values. During play, the harness added a short description of the allowed actions; the full text is shown at the top of every log in `agent/logs/`.
+
+```{r prompt}
+#| results: asis
+cat("````text\n", paste(readLines(file.path(root, "agent/PROMPT_TEMPLATE.txt"), warn = FALSE), collapse = "\n"), "\n````\n", sep = "")
+```
+
+# Appendix B: Individual participant ratings {.unnumbered}
+
+Table 8 lists every rating from the six participants, taken directly from `data/human_scores.csv`. Ratings are shown as engagement / functionality / willingness to continue, with the total out of 30 in brackets. "Played first" shows which version the participant rated first.
+
+```{r tbl-individual}
+#| tbl-cap: "Each participant's ratings for both versions of each game (E / F / C, total out of 30 in brackets). Difference = modified total − original total."
+fmt_r <- function(r) sprintf("%d / %d / %d (%d)", r$engagement, r$functionality,
+                             r$willingness_to_continue, r$total_30)
+rows <- list()
+for (g in G) for (pid in sort(unique(h$participant_id))) {
+  ro <- h[h$game == g & h$participant_id == pid & h$version == "original", ]
+  rm <- h[h$game == g & h$participant_id == pid & h$version == "modified", ]
+  stopifnot(nrow(ro) == 1, nrow(rm) == 1, ro$played_first == rm$played_first,
+            ro$total_30 == ro$engagement + ro$functionality + ro$willingness_to_continue,
+            rm$total_30 == rm$engagement + rm$functionality + rm$willingness_to_continue)
+  d <- rm$total_30 - ro$total_30
+  rows[[length(rows) + 1]] <- data.frame(
+    Game = GN[[g]], Participant = pid,
+    `Played first` = tools::toTitleCase(ro$played_first),
+    Original = fmt_r(ro), Modified = fmt_r(rm),
+    Difference = if (d > 0) paste0("+", d) else if (d < 0) paste0("\u2212", -d) else "0",
+    check.names = FALSE, stringsAsFactors = FALSE)
+}
+ind <- do.call(rbind, rows)
+stopifnot(nrow(ind) == 24)
+knitr::kable(ind, row.names = FALSE, align = "lllccc")
+```
+

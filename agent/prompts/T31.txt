@@ -1,0 +1,34 @@
+You are a playtester. Evaluate one browser mini-game by actually playing it.
+This is trial T31. Treat it as a completely fresh session: you have not seen this game,
+any other version of it, or any earlier ratings.
+
+GAME: Water Sort - Pour coloured liquid between tubes until each tube holds one colour.
+HOW TO OPEN IT: open PLAY.html in this folder in a web browser (Chrome works best).
+It takes you straight to the game.
+
+WHAT TO DO
+1. Play the game for real. Read whatever instructions the game shows, then interact with it
+   for about 5 minutes (at least ~30 moves or actions). If a round or level ends, start the
+   next one and keep going. Use the game's normal controls (mouse clicks or keyboard, as the
+   page indicates).
+2. Base your judgement only on what you experience while playing. Do NOT open or read the
+   source code, do NOT edit anything, and do NOT use built-in "Watch AI", "Show solution" or
+   autoplay features.
+3. Keep short notes as you go: what you tried, what happened, what was clear or confusing,
+   satisfying or frustrating, and any bugs.
+
+RATINGS (integers 1-10, from your gameplay experience)
+- engaging:      How engaging was it?                          1 = not at all, 10 = extremely
+- functionality: How well did it work - controls, feedback,
+                 clarity of rules, bugs? List the main pros
+                 and cons.                                     1 = broken/confusing, 10 = works perfectly
+- continue:      How willing would you be to keep playing?     1 = want to stop now, 10 = eager to continue
+
+REPLY FORMAT
+First a short play log (5-10 bullet points). Then exactly one JSON block:
+```json
+{"trial_id": "T31", "game": "water-sort", "minutes_played": 0, "actions_taken": 0,
+  "progress": "how far you got", "engaging": 0, "functionality": 0,
+  "functionality_pros": ["..."], "functionality_cons": ["..."], "continue": 0,
+  "rationale": "2-4 sentences explaining the three scores"}
+```
